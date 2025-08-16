@@ -1,0 +1,81 @@
+---
+title: "DataAnalytics": basic tasks
+output: html_document
+date: "2024-01-31"
+data: health information and insurrance
+---
+
+##upload data and read it in the project
+
+```{r}
+mydata <- read.csv("C:\\Users\\claramywan629\\Downloads\\HealthInsurance.csv", header=TRUE)
+#View(mydata)
+summary(mydata)
+```
+##basic statics: mean, median, sd on some of the features
+```{r setup, include=FALSE}
+#age of insurance
+#median
+#all_age <- mydata$age
+#View(median(all_age))
+#39
+#mean
+#View(mean(all_age))
+#38.89
+#range
+#View(range(all_age)) #dispersion measure
+#18-62
+#View(IQR(all_age))
+#View(var(all_age))
+#variance <- var(all_age) * (8802 - 1) /8802
+#sd <- sqrt(variance)
+#View(sd)
+
+#divide data into two groups: insurance_yes, insurance_no
+#insurance_yes <- mydata[ which(mydata$insurance=='yes'), ]
+#insurance_no <- mydata[ which(mydata$insurance=='no'), ]
+
+#get age values 
+#age_yes <- insurance_yes$age
+#age_no <- insurance_no$age
+
+#mean_yes <- mean(age_yes)
+#mean_no <- mean(age_no)
+```
+
+##basic visualization: plots and charts
+#test session
+```{r}
+library(ggplot2)
+
+attach(ToothGrowth)
+#View(ToothGrowth)
+ggplot(ToothGrowth, aes(x = supp, y = len, fill = supp)) +
+geom_boxplot(width = 0.2) + theme_bw() +
+scale_fill_brewer(palette = "Pastel2")
+detach(ToothGrowth)
+```
+
+
+#mydata session
+#basic boxplot
+```{r}
+library(ggplot2)
+
+#boxplot
+ggplot(mydata, aes(x = insurance, y = age)) +
+geom_boxplot() 
+
+```
+
+#a bit adaptation to the boxplot
+```{r}
+library(ggplot2)
+
+#chage the width, theme, color, rotation, shape
+ggplot(mydata, aes(x = insurance, y = age)) +
+geom_boxplot(notch=TRUE, width = 0.2) +
+  coord_flip() + 
+  theme_bw() 
+
+```

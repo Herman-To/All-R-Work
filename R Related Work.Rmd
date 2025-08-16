@@ -1,0 +1,133 @@
+---
+course: "HDDS2201"
+title: "Individual Assignment"
+date: "2024-03-12"
+output: html_document
+---
+```{r}
+#Load Library
+library(tidyverse)
+library(forecast)
+library("TTR")
+library(igraph)
+
+```
+
+## Time Series Analysis
+
+```{r setup, include=FALSE}
+knitr::opts_chunk$set(echo = TRUE)
+# Import and tidy data
+gdp <- read.csv("GDP.csv",sep = ",")
+gdp$DATE <- as.Date(gdp$DATE, format = "%d/%m/%Y")
+
+# save gdp as a Time Series Object
+gdptimeseries <- ts(gdp$GDP, start=c(1947,1), end=c(2019,4), frequency=3)
+decomp <- stats::decompose(gdptimeseries)
+
+```
+## Create Graph
+```{r}
+# Observed
+g1 <-ggplot(gdp, aes(x = DATE, y = GDP)) +
+  geom_line(linetype = "dashed", color="yellow", size=0.5)+
+  geom_area(fill = "grey", alpha = 0.9) +
+  scale_x_date(date_labels = "%Y-%m-%d")
+g1
+
+```
+## Trend 1
+```{r}
+# Trend
+# using linear regression to get the trend
+g2 <- ggplot(gdp, aes(x = DATE, y = GDP)) +
+  geom_smooth(method = "lm", linetype = "dashed", color = "red", size = 1)
+g2
+```
+## Trend 2 
+```{r}
+# Trend2
+# time serise with smoothed line 
+g3 <-ggplot(gdp, aes(x = DATE, y = GDP)) + 
+  geom_smooth(se=FALSE)
+g3
+```
+## Seasonal
+```{r}
+# Seasonal
+plot(decomp$seasonal)
+
+#ggplot(gdp, aes(DATE, decomp)) + geom_line(linetype="longdash") + geom_point() + ggtitle("GDP")
+```
+## Forecasting using ARIMA
+```{r}
+auto1 <- auto.arima(gdptimeseries)
+forecast <- forecast(auto1, h= 20)
+plot(forecast)
+
+```
+```{r}
+#par(mfrow=c(4,4))
+g1 + ggtitle("Seasonal of Observed")
+g2 + ggtitle("Seasonal of Trend 1(using linear regression)")
+g3 + ggtitle("Seasonal of Trend 2(using smooth)")
+
+```
+
+
+## TEST
+```{r}
+plot(decomp)
+```
+
+## Social Network Analysis
+
+```{r}
+# Import and tidy data
+bf <- read.csv("best friends.csv")
+
+# Factorization
+bf$layerID <- as.factor(bf$layerID)
+bf$from <- as.factor(bf$from)
+bf$to <- as.factor(bf$to)
+
+V.bf<-dplyr::select(bf,from, gender.from)
+V.bf<-unique(V.bf)
+```
+
+## Creating graph
+  As the graph below, orange node is represented as female.
+
+```{r pressure, echo=FALSE}
+bf.graph <- graph.data.frame(bf[,2:3], directed = TRUE, vertices = V.bf)
+
+plot(bf.graph,layout=layout.fruchterman.reingold, vertex.color=V.bf$gender.from=="female", vertex.size=15, arrow.size=0.1)
+
+```
+## Degree
+```{r}
+degree<-centr_degree(bf.graph, mode="all")
+which(degree$res==max(degree$res))
+```
+## Closeness
+```{r}
+closeness<-closeness(bf.graph, mode="all")
+which.max(closeness)
+```
+## Cliques
+```{r}
+# The Clique of number
+clique_num(bf.graph)
+
+# The Largest Cliques
+largest_cliques(bf.graph)
+
+# The Maximal Cliques
+count_max_cliques(bf.graph)
+```
+## Cutpoint
+```{r}
+articulation_points(bf.graph)
+```
+
+Note that the `echo = FALSE` parameter was added to the code chunk to prevent printing of the R code that generated the plot.
